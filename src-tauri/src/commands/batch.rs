@@ -146,7 +146,32 @@ fn execute_moves(moves: &[(PathBuf, PathBuf)]) -> AppResult<()> {
     Ok(())
 }
 
+/// Bounds that keep a rule set from building huge names (e.g. an imported preset with padding 10^9).
+pub fn check_rules(rules: &RenameRules) -> AppResult<()> {
+    let too_long = |s: &str| s.chars().count() > 255;
+    if [&rules.find, &rules.replace, &rules.prefix, &rules.suffix]
+        .iter()
+        .any(|s| too_long(s))
+    {
+        return Err(AppError::invalid(
+            "Rename text fields must be 255 characters or fewer",
+        ));
+    }
+    if let Some(n) = &rules.numbering
+        && (!(1..=10).contains(&n.padding)
+            || !(1..=1000).contains(&n.step)
+            || n.start > 999_999
+            || too_long(&n.separator))
+    {
+        return Err(AppError::invalid(
+            "Numbering needs padding 1-10, step 1-1000 and a start of 999999 or less",
+        ));
+    }
+    Ok(())
+}
+
 pub fn plan_rename(paths: &[PathBuf], rules: &RenameRules) -> AppResult<Vec<RenamePreview>> {
+    check_rules(rules)?;
     let finder = if rules.find.is_empty() {
         None
     } else {
@@ -535,6 +560,19 @@ mod tests {
         let plan = plan_rename(&paths, &r).unwrap();
         assert_eq!(plan[0].renamed, "001_PHOTO-42.jpg");
         assert_eq!(plan[1].renamed, "002_PHOTO-7.jpg");
+    }
+
+    #[test]
+    fn rejects_oversized_numbering() {
+        let mut r = rules();
+        r.numbering = Some(Numbering {
+            start: 1,
+            step: 1,
+            padding: 1_000_000_000,
+            separator: "_".into(),
+            position: NumberPosition::Prefix,
+        });
+        assert!(plan_rename(&[PathBuf::from("/tmp/a.jpg")], &r).is_err());
     }
 
     #[test]

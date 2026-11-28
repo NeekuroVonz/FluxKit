@@ -121,12 +121,9 @@ fn validate(p: &Preset) -> AppResult<()> {
         return Err(AppError::invalid("Preset name must be 1-80 characters"));
     }
     match &p.config {
-        PresetConfig::Image(o) => {
-            if !(1..=100).contains(&o.quality) {
-                return Err(AppError::invalid("Quality must be between 1 and 100"));
-            }
-        }
+        PresetConfig::Image(o) => super::image::validate(o)?,
         PresetConfig::Rename(r) => {
+            super::batch::check_rules(r)?;
             if r.use_regex && !r.find.is_empty() {
                 regex::Regex::new(&r.find)?;
             }

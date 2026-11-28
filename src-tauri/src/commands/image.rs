@@ -47,7 +47,7 @@ pub async fn process_images(
     .await
 }
 
-fn validate(o: &ImageOptions) -> AppResult<()> {
+pub fn validate(o: &ImageOptions) -> AppResult<()> {
     if !(1..=100).contains(&o.quality) {
         return Err(AppError::invalid("Quality must be between 1 and 100"));
     }
