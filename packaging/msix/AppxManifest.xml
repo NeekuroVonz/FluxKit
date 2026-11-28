@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  FluxKit MSIX manifest template. build-msix.ps1 fills the placeholder tokens from its parameters
+  (use the exact Identity values Partner Center shows under Product identity).
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
+  xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+  xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap5 desktop4 desktop5 com rescap">
+
+  <Identity Name="{{IDENTITY_NAME}}" Publisher="{{PUBLISHER}}" Version="{{VERSION}}" ProcessorArchitecture="{{ARCH}}" />
+
+  <Properties>
+    <DisplayName>FluxKit</DisplayName>
+    <PublisherDisplayName>{{PUBLISHER_DISPLAY_NAME}}</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Offline toolkit for images, PDFs, file batches and media.</Description>
+  </Properties>
+
+  <!-- Windows 11 only: Mica and the top-level Explorer context menu need 22000+. -->
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application Id="FluxKit" Executable="fluxkit.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="FluxKit"
+        Description="Compress images, extract text, merge and split PDFs, batch-rename files and convert media. Everything stays on this PC."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile />
+      </uap:VisualElements>
+
+      <Extensions>
+        <!-- `fluxkit` on the command line; also gives Explorer-launched instances package identity. -->
+        <uap5:Extension Category="windows.appExecutionAlias" Executable="fluxkit.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap5:AppExecutionAlias>
+            <uap5:ExecutionAlias Alias="fluxkit.exe" />
+          </uap5:AppExecutionAlias>
+        </uap5:Extension>
+
+        <!-- "Open with FluxKit" in the Windows 11 context menu for files and folders. -->
+        <desktop4:Extension Category="windows.fileExplorerContextMenus">
+          <desktop4:FileExplorerContextMenus>
+            <desktop5:ItemType Type="*">
+              <desktop5:Verb Id="OpenWithFluxKit" Clsid="6B9F8A06-0BCD-4E69-B95A-35B87E704C3C" />
+            </desktop5:ItemType>
+            <desktop5:ItemType Type="Directory">
+              <desktop5:Verb Id="OpenWithFluxKit" Clsid="6B9F8A06-0BCD-4E69-B95A-35B87E704C3C" />
+            </desktop5:ItemType>
+          </desktop4:FileExplorerContextMenus>
+        </desktop4:Extension>
+
+        <!-- The IExplorerCommand behind that verb (shell-ext crate), hosted in dllhost.exe. -->
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:SurrogateServer DisplayName="FluxKit context menu">
+              <com:Class Id="6B9F8A06-0BCD-4E69-B95A-35B87E704C3C" Path="fluxkit_shell.dll" ThreadingModel="STA" />
+            </com:SurrogateServer>
+          </com:ComServer>
+        </com:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <!--
+    runFullTrust is required for any Win32 desktop app (Tauri/WebView2). There is deliberately
+    no broadFileSystemAccess: FluxKit only touches files the user picks in a dialog or drops.
+  -->
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

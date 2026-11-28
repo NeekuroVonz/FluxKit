@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+/* Fluent 2 tokens. `data-theme` on <html> is always resolved to light|dark (see useTheme). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --c-canvas: #f3f3f3;
+  --c-layer: #f9f9f9;
+  --c-card: #ffffff;
+  --c-card-hover: #f5f5f5;
+  --c-field: #ffffff;
+  --c-line: #e3e3e3;
+  --c-line-strong: #c4c4c4;
+  --c-ink: #1b1b1b;
+  --c-ink-2: #555555;
+  --c-ink-3: #6b6b6b;
+  --c-accent: #005fb8;
+  --c-accent-hover: #1a6fc0;
+  --c-on-accent: #ffffff;
+  --c-accent-soft: #e3eef9;
+  --c-danger: #c42b1c;
+  --c-danger-soft: #fde7e9;
+  --c-success: #0f7b0f;
+  --c-success-soft: #dff6dd;
+  --c-warn: #8a5100;
+  --c-warn-soft: #fff4ce;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --c-canvas: #202020;
+  --c-layer: #272727;
+  --c-card: #2d2d2d;
+  --c-card-hover: #343434;
+  --c-field: #1e1e1e;
+  --c-line: #3a3a3a;
+  --c-line-strong: #555555;
+  --c-ink: #ffffff;
+  --c-ink-2: #d0d0d0;
+  --c-ink-3: #a8a8a8;
+  --c-accent: #60cdff;
+  --c-accent-hover: #86d9ff;
+  --c-on-accent: #000000;
+  --c-accent-soft: #1d3a4f;
+  --c-danger: #ff99a4;
+  --c-danger-soft: #442726;
+  --c-success: #6ccb5f;
+  --c-success-soft: #2a3a22;
+  --c-warn: #fce100;
+  --c-warn-soft: #433519;
+}
+
+/* Windows 11: the window itself is Mica (tauri.windows.conf.json); surfaces become translucent layers on it. */
+html.mica {
+  --c-canvas: transparent;
+  --c-layer: rgba(255, 255, 255, 0.55);
+  --c-card: rgba(255, 255, 255, 0.75);
+}
+html.mica[data-theme="dark"] {
+  --c-layer: rgba(58, 58, 58, 0.32);
+  --c-card: rgba(255, 255, 255, 0.055);
+  --c-card-hover: rgba(255, 255, 255, 0.085);
+}
+
+@theme inline {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", ui-monospace, Consolas, monospace;
+
+  --color-canvas: var(--c-canvas);
+  --color-layer: var(--c-layer);
+  --color-card: var(--c-card);
+  --color-card-hover: var(--c-card-hover);
+  --color-field: var(--c-field);
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+  --color-ink: var(--c-ink);
+  --color-ink-2: var(--c-ink-2);
+  --color-ink-3: var(--c-ink-3);
+  --color-accent: var(--c-accent);
+  --color-accent-hover: var(--c-accent-hover);
+  --color-on-accent: var(--c-on-accent);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-danger: var(--c-danger);
+  --color-danger-soft: var(--c-danger-soft);
+  --color-success: var(--c-success);
+  --color-success-soft: var(--c-success-soft);
+  --color-warn: var(--c-warn);
+  --color-warn-soft: var(--c-warn-soft);
+
+  --ease-fluent: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--c-canvas);
+    color: var(--c-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--c-accent) 35%, transparent);
+  }
+  /* Thin Fluent-style scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-line-strong) transparent;
+  }
+}
+
+@layer utilities {
+  .focus-ring {
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 focus-visible:ring-offset-layer;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+.anim-rise {
+  animation: rise 260ms var(--ease-fluent) both;
+}
+.anim-fade {
+  animation: fade 180ms var(--ease-fluent) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
