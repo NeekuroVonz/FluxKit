@@ -71,7 +71,7 @@ extract audio
 Productivity (subcategory: none). Alternative: Utilities & tools.
 
 ## Privacy policy URL
-Host `PRIVACY.md` (repo root) somewhere public, e.g. a GitHub Pages page or the repo's file view, and paste that URL.
+https://github.com/NeekuroVonz/FluxKit/blob/main/PRIVACY.md (works while the repository is public).
 
 ## Support contact
 An email address or website you control.
@@ -82,12 +82,13 @@ Category: "Utility, productivity, communication or other". Answer No to every co
 ## Restricted capability justification (runFullTrust)
 FluxKit is a Win32 desktop app built with Tauri and WebView2, so it needs runFullTrust to run as a packaged desktop app. It only reads and writes files the user explicitly picks in a file dialog, drops into the window, or opens from the File Explorer context menu. It does not request broadFileSystemAccess and does not access the network.
 
-## Screenshots (1366×768 or larger, PNG, at least 1, up to 10)
-1. Smart Drop with a mixed set of files dropped
-2. Image Studio: optimize panel with before/after sizes
-3. PDF Master: merge list
-4. File Batch: rename preview
-5. Dark theme
+## Screenshots
+Upload from `packaging/msix/store-screenshots/` (3024×1700 PNG, captured from the real app), in this order:
+1. `01-smart-drop.png`: Smart Drop sorting images and PDFs
+2. `02-image-studio.png`: Image Studio after compressing 7 photos (saved 90%)
+3. `03-pdf-merge.png`: PDF Master merge list
+4. `04-batch-rename.png`: Batch rename with live preview
+5. `05-dark-theme.png`: Dark theme
 
 ## Pricing and availability
 Free. Markets: all. Visibility: Public.
